@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="持ち物">
+<meta name="theme-color" content="#1f1d1b">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<title>持ち物</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#1f1d1b;color:#e8e2d6;font-family:-apple-system,"Hiragino Sans",sans-serif;font-size:17px}
+#app{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 24px)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.top{display:flex;align-items:center;gap:10px;margin:4px 0 12px}
+.top h1{font-size:1.35em;margin:0;flex:1}
+.top .sm{font-size:.85em;color:#b5afa5;padding:8px 10px;border:1px solid #383532;border-radius:8px}
+.wx{background:#282624;border:1px solid #383532;border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:.88em;color:#cfc8bb;line-height:1.5}
+.wx .pops{color:#9d968a;font-size:.9em}
+.wx .rain{color:#9fbde0;font-weight:600}
+.train{display:block;text-decoration:none;color:#cfc8bb;background:#282624;border:1px solid #383532;border-left:6px solid #6b8fb8;border-radius:10px;padding:10px 12px;margin:0 0 14px;font-size:.9em}
+.menu{display:grid;gap:12px;margin-top:6px}
+.menu a{display:flex;align-items:center;gap:14px;text-decoration:none;color:#2b2b2b;background:#ece6da;border:1px solid #cfc7b8;border-radius:14px;padding:20px 18px;font-size:1.25em;font-weight:600;position:relative}
+.menu a .ic{font-size:1.4em}
+.menu a .now{position:absolute;right:14px;font-size:.6em;font-weight:600;color:#fff;background:#c99a52;border-radius:999px;padding:3px 9px}
+.g{border-left:6px solid;border-radius:8px;padding:8px 12px;margin:0 0 10px;background:#282624;border-top:1px solid #383532;border-right:1px solid #383532;border-bottom:1px solid #383532}
+.g .h{font-size:.85em;font-weight:600;color:#b5afa5;margin-bottom:2px}
+.chip{display:inline-block;white-space:nowrap;padding:7px 13px;margin:4px 6px 4px 0;border-radius:999px;background:#ece6da;border:1px solid #cfc7b8;color:#2b2b2b;font-size:1.05em;transition:opacity .15s}
+.chip small,.step small{font-size:.72em;color:#6b6457}
+.chip.umb{background:#d8e3ef;border-color:#6b8fb8;font-weight:600}
+.step{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 4px;border-bottom:1px solid #383532;font-size:1.08em;transition:opacity .15s}
+.step:last-child{border-bottom:0}
+.step .n{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:.8em;color:#b5afa5}
+.off{opacity:.28;text-decoration:line-through}
+.foot{display:flex;gap:10px;justify-content:center;margin-top:16px}
+.foot button{font-size:.85em;color:#b5afa5;padding:8px 14px;border:1px solid #383532;border-radius:8px}
+textarea{width:100%;min-height:55vh;background:#282624;color:#e8e2d6;border:1px solid #383532;border-radius:10px;padding:10px;font:16px/1.55 ui-monospace,Menlo,monospace}
+.help{font-size:.8em;color:#9d968a;line-height:1.6;margin:8px 0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ---- 中身の初期値（# 見出し＝札、## 見出し＝順にやること、1行に1つ、（ ）は小さく） ----
+const NAMBU="https://traininfo.jreast.co.jp/train_info/line.aspx?gid=1&lineid=nambuline";
+const LISTS={
+mijitaku:{title:"身支度",ic:"🌅",rain:"day",
+ train:["南武線の運行情報",NAMBU],
+ text:`## やること
+洗顔
+歯磨き
+薬を飲む
+トイレにいこう
+ゴミ捨ての確認
+# 👜 身のまわり
+水筒
+鍵
+# 📱 手帳と機器
+iPad mini
+手帳
+GIGA端末
+# 🧣 身につける
+腕時計
+手ぬぐい
+マスク`},
+junkai:{title:"巡回の準備",ic:"🚃",rain:"work",
+ train:["京急（本線・大師線）の運行情報","https://unkou.keikyu.co.jp/"],
+ text:`# 📑 指導に使う
+教材ファイル
+ゲーム
+# ✏️ 書く
+クリップボード A4・A5
+予備の連絡帳
+連絡帳（小集団のあとだけ）
+筆箱（はさみ・のり・シャーペン）
+# 📱 機器
+ポケットWiFi
+通級iPad
+GIGA端末
+# 👜 身のまわり
+名札
+上履き
+水筒
+カギ`},
+kaeri:{title:"帰り支度",ic:"🌇",rain:"eve",
+ train:["南武線の運行情報",NAMBU],
+ text:`## まず
+ホワイトボードに名札を貼る
+# 👜 身のまわり
+カギ
+財布
+水筒
+# 📱 手帳と機器
+手帳
+iPad mini
+ポケットWiFi
+GIGA端末
+# 📃 持ち帰る（あれば）
+資料
+データ`}};
+const COLORS=["#6f9a76","#6b8fb8","#9580ad","#c99a52"];
+// 帯の色はノートと同じ：見出しの言葉で決める（当てはまらなければ順に回す）
+const COLOR_BY=[[/身のまわり/,"#c99a52"],[/機器/,"#9580ad"],[/書く|身につける/,"#6b8fb8"],[/指導|持ち帰る/,"#6f9a76"],[/やること|まず/,"#8a837a"]];
+const ORDER=["mijitaku","junkai","kaeri"];
+const RAIN_POP=30; // 降水確率がこれ以上なら傘を出す
+const $=s=>document.querySelector(s),app=$("#app");
+const ls={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=s=>esc(s).replace(/（(.*?)）/g,"<small>（$1）</small>");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+const textOf=id=>ls.get("text:"+id,null)??LISTS[id].text;
+
+function parse(t){const gs=[];let g=null;
+ for(const raw of t.split("\n")){const l=raw.trim();if(!l)continue;
+  const m=l.match(/^(#{1,2})\s*(.*)$/);
+  if(m){g={name:m[2],steps:m[1]==="##",items:[]};gs.push(g)}
+  else{if(!g){g={name:"",steps:false,items:[]};gs.push(g)}g.items.push(l)}}
+ return gs}
+
+// ---- 天気（気象庁・神奈川東部）。先に控えを出し、裏で取り直す ----
+function wxSlots(w,kind){
+ if(!w)return null;const now=new Date(),t0=new Date(now);t0.setHours(0,0,0,0);
+ const from=kind==="eve"?now:new Date(t0.getTime()+6*36e5),to=new Date(t0.getTime()+(kind==="work"?18:24)*36e5);
+ const s=w.pops.filter(p=>{const a=new Date(p.t),b=new Date(a.getTime()+6*36e5);return b>from&&a<to});
+ const max=Math.max(-1,...s.map(p=>+p.v));
+ const rainWord=kind!=="eve"&&/雨|雪/.test(w.text||"");
+ return{s,rain:max>=RAIN_POP||rainWord}}
+function wxHtml(w,kind){
+ if(!w)return`<div class="wx" id="wx">天気：まだ取れていません</div>`;
+ const r=wxSlots(w,kind);const pops=r.s.map(p=>new Date(p.t).getHours()+"時 "+p.v+"%").join("・");
+ const age=Math.round((Date.now()-w.at)/6e4);
+ return`<div class="wx" id="wx">${r.rain?'<span class="rain">☔ 傘を持つ　</span>':""}${esc((w.text||"").replace(/　/g," "))}<div class="pops">降水 ${pops||"—"}　<span>（${age<60?age+"分":Math.round(age/60)+"時間"}前・川崎区は神奈川東部）</span></div></div>`}
+async function fetchWx(){
+ const old=ls.get("wx",null);if(old&&Date.now()-old.at<30*6e4)return;
+ try{const r=await fetch("https://www.jma.go.jp/bosai/forecast/data/forecast/140000.json",{cache:"no-store"});
+  const ts=(await r.json())[0].timeSeries,td=today();
+  const wa=ts[0].areas.find(a=>a.area.code==="140010"),pa=ts[1].areas.find(a=>a.area.code==="140010");
+  const i=ts[0].timeDefines.findIndex(t=>{const d=new Date(t);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()===td});
+  ls.set("wx",{at:Date.now(),text:i>=0?wa.weathers[i]:"",pops:ts[1].timeDefines.map((t,k)=>({t,v:pa.pops[k]}))});
+  if(!location.hash.startsWith("#edit"))render()}catch(e){}}
+
+// ---- 画面 ----
+function menu(){
+ const d=new Date(),h=d.getHours(),wd=d.getDay();
+ const now=h>=14?"kaeri":(h>=7&&(wd===2||wd===4))?"junkai":"mijitaku";
+ const w=ls.get("wx",null);
+ app.innerHTML=`<div class="top"><h1>持ち物</h1></div>${wxHtml(w,"day")}<div class="menu">${ORDER.map(id=>`<a href="#${id}"><span class="ic">${LISTS[id].ic}</span>${LISTS[id].title}${id===now?'<span class="now">いま</span>':""}</a>`).join("")}</div>`}
+function list(id){
+ const L=LISTS[id],w=ls.get("wx",null),r=wxSlots(w,L.rain),key="off:"+id+":"+today(),off=new Set(ls.get(key,[]));
+ const gs=parse(textOf(id));
+ if(r&&r.rain){const g=gs.find(g=>!g.steps&&/身のまわり/.test(g.name))||gs.find(g=>!g.steps);if(g&&!g.items.some(x=>/傘/.test(x)))g.items.unshift("☔ 傘")}
+ let ci=0;
+ const body=gs.map(g=>{const hit=COLOR_BY.find(([re])=>re.test(g.name)),c=hit?hit[1]:COLORS[ci++%COLORS.length];
+  const items=g.items.map((x,k)=>{const o=off.has(x)?" off":"";
+   return g.steps?`<button class="step${o}" data-k="${esc(x)}"><span class="n">${k+1}</span><span>${fmt(x)}</span></button>`
+   :`<button class="chip${o}${/^☔/.test(x)?" umb":""}" data-k="${esc(x)}">${fmt(x)}</button>`}).join("");
+  return`<div class="g" style="border-left-color:${c}">${g.name?`<div class="h">${fmt(g.name)}</div>`:""}<div>${items}</div></div>`}).join("");
+ app.innerHTML=`<div class="top"><button class="sm" onclick="location.hash=''">‹ メニュー</button><h1>${L.ic} ${L.title}</h1></div>${wxHtml(w,L.rain)}${body}<a class="train" href="${L.train[1]}" target="_blank" rel="noopener">🚃 ${L.train[0]} ↗</a><div class="foot"><button id="reset">薄くしたのを戻す</button><button onclick="location.hash='edit-${id}'">✎ 中身を直す</button></div>`;
+ app.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k;off.has(k)?off.delete(k):off.add(k);b.classList.toggle("off");ls.set(key,[...off])});
+ $("#reset").onclick=()=>{ls.set(key,[]);render()}}
+function edit(id){
+ const L=LISTS[id];
+ app.innerHTML=`<div class="top"><button class="sm" onclick="location.hash='${id}'">‹ やめる</button><h1>✎ ${L.title}</h1></div><textarea id="t">${esc(textOf(id))}</textarea><div class="help"># 見出し … 札の帯 ／ ## 見出し … 順にやること（番号つき）<br>1行に1つ ／（ ）の中は小さく出る ／ このiPhoneにだけ保存</div><div class="foot"><button id="def">最初の中身に戻す</button><button id="save" style="color:#e8e2d6;border-color:#6f9a76">保存</button></div>`;
+ $("#save").onclick=()=>{ls.set("text:"+id,$("#t").value);location.hash=id};
+ $("#def").onclick=()=>{if(confirm("最初の中身に戻しますか"))ls.set("text:"+id,null),localStorage.removeItem("text:"+id),location.hash=id}}
+function render(){const h=location.hash.slice(1);
+ if(h.startsWith("edit-")&&LISTS[h.slice(5)])edit(h.slice(5));else if(LISTS[h])list(h);else menu();scrollTo(0,0)}
+addEventListener("hashchange",render);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(!location.hash.startsWith("#edit"))render();fetchWx()}});
+render();fetchWx();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
