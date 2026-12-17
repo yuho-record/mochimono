@@ -174,7 +174,7 @@ function render(){const h=location.hash.slice(1);
 addEventListener("hashchange",render);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(!location.hash.startsWith("#edit"))render();fetchWx()}});
 render();fetchWx();
-if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+if("serviceWorker"in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register("sw.js",{updateViaCache:"none"});navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had)location.reload()})}
 </script>
 </body>
 </html>
