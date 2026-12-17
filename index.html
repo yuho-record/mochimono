@@ -20,6 +20,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .top h1{font-size:1.35em;margin:0;flex:1}
 .top .sm{font-size:.85em;color:#b5afa5;padding:8px 10px;border:1px solid #383532;border-radius:8px}
 .wx{background:#22272c;border:1px solid #313840;color:#cdd5dc;border-bottom:0;border-radius:12px 12px 0 0;padding:8px 12px 6px;margin:0;font-size:.88em;line-height:1.5}
+.wx .tmp{color:#cdd5dc;font-size:.95em}
+.wx .tmp span{color:#8f9aa5;font-size:.85em}
 .wx .pops{color:#8f9aa5;font-size:.9em}
 .wx .wn{display:inline-block;margin-top:4px;color:#9fbde0;text-decoration:none;font-size:.9em}
 .wx .rain{color:#9fbde0;font-weight:600}
@@ -131,18 +133,27 @@ function wxSlots(w,kind){
  const rainWord=kind!=="eve"&&/雨|雪/.test(w.text||"");
  return{s,rain:max>=RAIN_POP||rainWord}}
 const WN="https://weathernews.jp/onebox/tenki/kanagawa/14131/",wnA=`<a class="wn" href="${WN}" target="_blank" rel="noopener">ウェザーニュースで見る ↗</a>`;
+// 気温：気象庁の予報の「横浜」。0時の値が朝の最低、9時の値が日中の最高。今日の分が無ければ（夕方から）あすの分
+function tempLine(w){
+ const tl=(w.temps||[]).filter(x=>x.v!==""&&x.v!=null);if(!tl.length)return"";
+ const day=t=>{const d=new Date(t);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+ const td=today(),tm=day(Date.now()+864e5),pick=tl.some(x=>day(x.t)===td)?td:tl.some(x=>day(x.t)===tm)?tm:"";if(!pick)return"";
+ const of=h=>{const x=tl.filter(x=>day(x.t)===pick&&new Date(x.t).getHours()===h).pop();return x?x.v:null};
+ const lo=of(0),hi=of(9),a=[];if(lo!=null&&lo!==hi)a.push("最低 "+lo+"℃");if(hi!=null)a.push("最高 "+hi+"℃");if(!a.length)return"";
+ return`<div class="tmp">${pick===td?"":"あす "}${a.join("・")}<span>（横浜）</span></div>`}
 function wxHtml(w,kind){
  if(!w)return`<div class="wx" id="wx">天気：まだ取れていません<br>${wnA}</div>`;
  const r=wxSlots(w,kind);const pops=r.s.map(p=>new Date(p.t).getHours()+"時 "+p.v+"%").join("・");
  const age=Math.round((Date.now()-w.at)/6e4);
- return`<div class="wx" id="wx">${r.rain?'<span class="rain">☔ 傘を持つ　</span>':""}${esc((w.text||"").replace(/　/g," "))}<div class="pops">降水 ${pops||"—"}　<span>（${age<60?age+"分":Math.round(age/60)+"時間"}前・川崎区は神奈川東部）</span></div>${wnA}</div>`}
+ return`<div class="wx" id="wx">${r.rain?'<span class="rain">☔ 傘を持つ　</span>':""}${esc((w.text||"").replace(/　/g," "))}${tempLine(w)}<div class="pops">降水 ${pops||"—"}　<span>（${age<60?age+"分":Math.round(age/60)+"時間"}前・川崎区は神奈川東部）</span></div>${wnA}</div>`}
 async function fetchWx(){
- const old=ls.get("wx",null);if(old&&Date.now()-old.at<30*6e4)return;
+ const old=ls.get("wx",null);if(old&&old.temps&&Date.now()-old.at<30*6e4)return;
  try{const r=await fetch("https://www.jma.go.jp/bosai/forecast/data/forecast/140000.json",{cache:"no-store"});
   const ts=(await r.json())[0].timeSeries,td=today();
   const wa=ts[0].areas.find(a=>a.area.code==="140010"),pa=ts[1].areas.find(a=>a.area.code==="140010");
   const i=ts[0].timeDefines.findIndex(t=>{const d=new Date(t);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()===td});
-  ls.set("wx",{at:Date.now(),text:i>=0?wa.weathers[i]:"",pops:ts[1].timeDefines.map((t,k)=>({t,v:pa.pops[k]}))});
+  const ta=ts[2]&&ts[2].areas.find(a=>a.area.code==="46106");
+  ls.set("wx",{at:Date.now(),text:i>=0?wa.weathers[i]:"",pops:ts[1].timeDefines.map((t,k)=>({t,v:pa.pops[k]})),temps:ta?ts[2].timeDefines.map((t,k)=>({t,v:ta.temps[k]})):[]});
   if(!location.hash.startsWith("#edit"))render()}catch(e){}}
 
 // ---- 画面 ----
