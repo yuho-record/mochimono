@@ -23,7 +23,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .wx .pops{color:#9d968a;font-size:.9em}
 .wx .wn{display:inline-block;margin-top:4px;color:#9fbde0;text-decoration:none;font-size:.9em}
 .wx .rain{color:#9fbde0;font-weight:600}
-.train{display:block;text-decoration:none;color:#cfc8bb;background:#282624;border:1px solid #383532;border-left:6px solid #6b8fb8;border-radius:10px;padding:10px 12px;margin:0 0 14px;font-size:.9em}
+.train{display:block;text-decoration:none;color:#cfc8bb;background:#282624;border:1px solid #383532;border-left:6px solid #6b8fb8;border-radius:10px;padding:9px 12px;margin:0 0 10px;font-size:.9em}
 .menu{display:grid;gap:12px;margin-top:6px}
 .menu a{display:flex;align-items:center;gap:14px;text-decoration:none;color:#2b2b2b;background:#ece6da;border:1px solid #cfc7b8;border-radius:14px;padding:20px 18px;font-size:1.25em;font-weight:600;position:relative}
 .menu a .ic{font-size:1.4em}
@@ -33,9 +33,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .chip{display:inline-block;white-space:nowrap;padding:7px 13px;margin:4px 6px 4px 0;border-radius:999px;background:#ece6da;border:1px solid #cfc7b8;color:#2b2b2b;font-size:1.05em;transition:opacity .15s}
 .chip small,.step small{font-size:.72em;color:#6b6457}
 .chip.umb{background:#d8e3ef;border-color:#6b8fb8;font-weight:600}
-.step{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 4px;border-bottom:1px solid #383532;font-size:1.08em;transition:opacity .15s}
+.step{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:6px 4px;border-bottom:1px solid #383532;font-size:1.08em;transition:opacity .15s}
 .step:last-child{border-bottom:0}
-.step .n{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:.8em;color:#b5afa5}
+.step .n{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:.8em;color:#b5afa5}
 .off{opacity:.28;text-decoration:line-through}
 .foot{display:flex;gap:10px;justify-content:center;margin-top:16px}
 .foot button{font-size:.85em;color:#b5afa5;padding:8px 14px;border:1px solid #383532;border-radius:8px}
@@ -161,7 +161,7 @@ function list(id){
    return g.steps?`<button class="step${o}" data-k="${esc(x)}"><span class="n">${k+1}</span><span>${fmt(x)}</span></button>`
    :`<button class="chip${o}${/^☔/.test(x)?" umb":""}" data-k="${esc(x)}">${fmt(x)}</button>`}).join("");
   return`<div class="g" style="border-left-color:${c}">${g.name?`<div class="h">${fmt(g.name)}</div>`:""}<div>${items}</div></div>`}).join("");
- app.innerHTML=`<div class="top"><button class="sm" onclick="location.hash=''">‹ メニュー</button><h1>${L.ic} ${L.title}</h1></div>${wxHtml(w,L.rain)}${body}<a class="train" href="${L.train[1]}" target="_blank" rel="noopener">🚃 ${L.train[0]} ↗</a><div class="foot"><button id="reset">薄くしたのを戻す</button><button onclick="location.hash='edit-${id}'">✎ 中身を直す</button></div>`;
+ app.innerHTML=`<div class="top"><button class="sm" onclick="location.hash=''">‹ メニュー</button><h1>${L.ic} ${L.title}</h1></div>${wxHtml(w,L.rain)}<a class="train" href="${L.train[1]}" target="_blank" rel="noopener">🚃 ${L.train[0]} ↗</a>${body}<div class="foot"><button id="reset">薄くしたのを戻す</button><button onclick="location.hash='edit-${id}'">✎ 中身を直す</button></div>`;
  app.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k;off.has(k)?off.delete(k):off.add(k);b.classList.toggle("off");ls.set(key,[...off])});
  $("#reset").onclick=()=>{ls.set(key,[]);render()}}
 function edit(id){
