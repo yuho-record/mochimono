@@ -21,6 +21,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .top .sm{font-size:.85em;color:#b5afa5;padding:8px 10px;border:1px solid #383532;border-radius:8px}
 .wx{background:#282624;border:1px solid #383532;border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:.88em;color:#cfc8bb;line-height:1.5}
 .wx .pops{color:#9d968a;font-size:.9em}
+.wx .wn{display:inline-block;margin-top:4px;color:#9fbde0;text-decoration:none;font-size:.9em}
 .wx .rain{color:#9fbde0;font-weight:600}
 .train{display:block;text-decoration:none;color:#cfc8bb;background:#282624;border:1px solid #383532;border-left:6px solid #6b8fb8;border-radius:10px;padding:10px 12px;margin:0 0 14px;font-size:.9em}
 .menu{display:grid;gap:12px;margin-top:6px}
@@ -129,11 +130,12 @@ function wxSlots(w,kind){
  const max=Math.max(-1,...s.map(p=>+p.v));
  const rainWord=kind!=="eve"&&/雨|雪/.test(w.text||"");
  return{s,rain:max>=RAIN_POP||rainWord}}
+const WN="https://weathernews.jp/onebox/tenki/kanagawa/14131/",wnA=`<a class="wn" href="${WN}" target="_blank" rel="noopener">ウェザーニュースで見る ↗</a>`;
 function wxHtml(w,kind){
- if(!w)return`<div class="wx" id="wx">天気：まだ取れていません</div>`;
+ if(!w)return`<div class="wx" id="wx">天気：まだ取れていません<br>${wnA}</div>`;
  const r=wxSlots(w,kind);const pops=r.s.map(p=>new Date(p.t).getHours()+"時 "+p.v+"%").join("・");
  const age=Math.round((Date.now()-w.at)/6e4);
- return`<div class="wx" id="wx">${r.rain?'<span class="rain">☔ 傘を持つ　</span>':""}${esc((w.text||"").replace(/　/g," "))}<div class="pops">降水 ${pops||"—"}　<span>（${age<60?age+"分":Math.round(age/60)+"時間"}前・川崎区は神奈川東部）</span></div></div>`}
+ return`<div class="wx" id="wx">${r.rain?'<span class="rain">☔ 傘を持つ　</span>':""}${esc((w.text||"").replace(/　/g," "))}<div class="pops">降水 ${pops||"—"}　<span>（${age<60?age+"分":Math.round(age/60)+"時間"}前・川崎区は神奈川東部）</span></div>${wnA}</div>`}
 async function fetchWx(){
  const old=ls.get("wx",null);if(old&&Date.now()-old.at<30*6e4)return;
  try{const r=await fetch("https://www.jma.go.jp/bosai/forecast/data/forecast/140000.json",{cache:"no-store"});
